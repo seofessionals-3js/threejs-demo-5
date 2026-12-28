@@ -1,10 +1,28 @@
-# three.js Demo 4 · Projekt Steininger
+# Construction Schedule with Tower Crane
 
-In der Übersicht und in der durchlaufenden Schau ist das die Nummer 4; das Repository heißt weiter `threejs-demo-5`, damit alle Adressen gültig bleiben.
+The construction schedule of a hillside house is docked as a Gantt chart at the bottom of the screen, with the building site above it. The mouse wheel moves the "today" line through 38 weeks while a tower crane sets every wall panel, slab and pane of glass, and a label names each part with its dimensions and material.
+
+**[Live demo](https://seofessionals-3js.github.io/threejs-demo-5/?dir=a)** · [All demos](https://seofessionals-3js.github.io/threejs-demos/) · Part 4 of a six-part three.js series
+
+![Building site in week 9 with the tower crane lifting a labelled floor slab, site fence, truck and the Gantt chart docked below](docs/preview.jpg)
+
+**Tech:** three.js 0.169.0, vanilla JavaScript ES modules via an import map, no build step, built-in materials extended with GLSL through onBeforeCompile, canvas-generated textures, merged geometry batches.
+
+**Highlights**
+- One table drives everything: `PHASES` in `house.js` draws the Gantt bars and decides when each part of the house exists. `update(week)` is a pure function of the week, so scrolling back takes the house down again.
+- Around 1,500 building parts are batched per material and every vertex carries the weeks of its part, so the vertex shader lowers, raises and tints all parts from one number, the week: 20 to 70 draw calls per frame instead of up to 1,300. A frame is only drawn when something changes, and the resolution follows the frame rate.
+- Three variants from the same code: `?dir=a` the schedule (the main demo), `?dir=b` the foundation plan printed at 1:1 on the slope, `?dir=c` the contractor's time-lapse camera.
+- Keyboard control of the today line, reduced motion, larger labels and higher contrast; screen readers get a summary of the phases and a spoken line with the week and the part in progress.
+
+Built with AI-assisted coding (Claude Code). The detailed notes below are in German.
+
+---
+
+## Ausführliche Beschreibung (Deutsch)
 
 Der Bauzeitenplan von Projekt Steininger, angedockt am unteren Bildschirmrand, und darüber die Baustelle am Hang. Mit dem Mausrad bewegt sich die Heute-Linie durch 38 Wochen: Ein Bauzaun entsteht, der Hang wird ausgehoben, ein Turmdrehkran setzt jedes Wandelement, jede Deckenplatte und jede Scheibe, während sich der zugehörige Balken füllt. Ein Schild am Bauteil nennt, was gerade gesetzt wird, mit Maßen und Material. Dann kommen Travertin, Eichendielen, der Pool und die Möbel. Bei der Übergabe öffnet sich die Tür zum Hof, und Sie gehen durch das Wohngeschoss, die Treppe hinab ins Poolgeschoss und hinaus an den Pool. Scrollen Sie zurück, und das Haus baut sich wieder ab.
 
-[**Live ansehen**](https://seofessionals-3js.github.io/threejs-demo-5/?dir=a) · [**Startprompt**](PROMPT.md) · [**Alle Demos**](https://seofessionals-3js.github.io/threejs-demos/)
+[**Live ansehen**](https://seofessionals-3js.github.io/threejs-demo-5/?dir=a) · [**Alle Demos**](https://seofessionals-3js.github.io/threejs-demos/)
 
 Die Seite öffnet in Woche 12, mitten im Bau. `?dir=a&wk=0&open` startet stattdessen mit dem vollständigen Bauzeitenplan in Woche 0. Ziehen Sie am Diagramm, um zu spulen, oder drücken Sie **Abspielen**.
 
@@ -30,13 +48,13 @@ Ebenen auf -3,20 (Poolgeschoss), 0,00 (Wohngeschoss) und +3,20 (Obergeschoss), D
 ## Bedienung und Barrierefreiheit
 
 - **Abspielen** (oder `P`) lässt den Bau für Sie ablaufen. Mausrad, Berührung oder eine Pfeiltaste übernehmen wieder.
-- **Ansicht** öffnet die Optionen: Bewegung reduzieren (folgt auch der Systemeinstellung: kein Pendeln am Haken, kein Nachlauf, die Kamera springt), größere Beschriftung, höherer Kontrast (folgt auch der Systemeinstellung) und Sprünge zu zehn Kapiteln (Tasten `1` bis `0`). Die Auswahl wird im Browser gespeichert und gilt auch für Demo 4.
+- **Ansicht** öffnet die Optionen: Bewegung reduzieren (folgt auch der Systemeinstellung: kein Pendeln am Haken, kein Nachlauf, die Kamera springt), größere Beschriftung, höherer Kontrast (folgt auch der Systemeinstellung) und Sprünge zu zehn Kapiteln (Tasten `1` bis `0`). Die Auswahl wird im Browser gespeichert und gilt auch für Demo 2.
 - Die Pfeiltasten bewegen die Heute-Linie um eine halbe Woche, `Bild ↑` und `Bild ↓` um zwei Wochen, `Pos1` und `Ende` springen an den Anfang und vor die Haustür. Der Regler in der Leiste lässt sich mit der Tastatur bedienen.
 - Ein Screenreader bekommt eine Zusammenfassung der Bauphasen und eine gesprochene Zeile mit der aktuellen Woche, dem Bauteil in Arbeit oder dem Raum.
 
 ## Farben und Schriften
 
-Das Medium ist eine Lichtpause (Diazo): Papier `#eeedea`, Diazoviolett `#3d3492` für alle Linien, Schrift, Balken und Höhenlinien (dunkle Tafeln in tiefem Indigo `#231d5e`), Textmarker-Gelb `#ffd23c` als einzige Akzentfarbe für das, was gerade in Arbeit ist (kleine Schrift auf Papier in `#8a5b00`). Noch nicht Gebautes ist papierweiß mit violetten Kanten, Gebautes hat die Baustoffe aus Demo 4: Travertin, Beton, Eiche, Nussbaum, Schalungsgelb, Rasen `#86a05e`. BBH Bogle für Überschriften, Arimo für alles, was gelesen wird. Beide Schriften liegen in `fonts/` (SIL Open Font License, Lizenztexte daneben). BBH Bogle enthält keine Umlaute, deshalb kommen die Überschriften ohne aus.
+Das Medium ist eine Lichtpause (Diazo): Papier `#eeedea`, Diazoviolett `#3d3492` für alle Linien, Schrift, Balken und Höhenlinien (dunkle Tafeln in tiefem Indigo `#231d5e`), Textmarker-Gelb `#ffd23c` als einzige Akzentfarbe für das, was gerade in Arbeit ist (kleine Schrift auf Papier in `#8a5b00`). Noch nicht Gebautes ist papierweiß mit violetten Kanten, Gebautes hat die Baustoffe aus Demo 2: Travertin, Beton, Eiche, Nussbaum, Schalungsgelb, Rasen `#86a05e`. BBH Bogle für Überschriften, Arimo für alles, was gelesen wird. Beide Schriften liegen in `fonts/` (SIL Open Font License, Lizenztexte daneben). BBH Bogle enthält keine Umlaute, deshalb kommen die Überschriften ohne aus.
 
 ## Dateien
 
